@@ -2057,6 +2057,23 @@ object JsonCodecSpec extends ZIOSpecDefault {
         assertDecodes(Schema[Command], Command.Cash, charSequenceToByteChunk("""{"type":"Cash","extraField":1}""")) &>
           assertDecodes(Schema[Command], Command.Cash, charSequenceToByteChunk("""{"extraField":1,"type":"Cash"}"""))
       ),
+      test("decode discriminated case objects with rejectExtraFields (#1305)")(
+        assertDecodes(
+          Schema[RejectingShape],
+          RejectingShape.Point,
+          charSequenceToByteChunk("""{"type":"point"}""")
+        ) &>
+          assertDecodes(
+            Schema[RejectingShape],
+            RejectingShape.Circle(1.0),
+            charSequenceToByteChunk("""{"type":"circle","radius":1.0}""")
+          ) &>
+          assertDecodesToError(
+            Schema[RejectingShape],
+            """{"type":"point","extraField":1}""",
+            JsonError.Message("extra field") :: JsonError.ObjectAccess("point") :: JsonError.ObjectAccess("type") :: Nil
+          )
+      ),
       suite("of case objects with up to 64 cases")(
         test("without annotation")(
           assertEncodesThenDecodes(Schema[Color], Color.Red)
@@ -2726,6 +2743,19 @@ object JsonCodecSpec extends ZIOSpecDefault {
     case object Cash extends Command
 
     implicit val schema: Schema[Command] = DeriveSchema.gen[Command]
+  }
+
+  @annotation.discriminatorName("type")
+  sealed trait RejectingShape
+
+  object RejectingShape {
+    @annotation.caseName("circle") @rejectExtraFields
+    final case class Circle(radius: Double) extends RejectingShape
+
+    @annotation.caseName("point") @rejectExtraFields
+    case object Point extends RejectingShape
+
+    implicit val schema: Schema[RejectingShape] = DeriveSchema.gen[RejectingShape]
   }
 
   case object Singleton
