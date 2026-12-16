@@ -1720,15 +1720,21 @@ JsonCodec.Configuration makes it now possible to configure en-/decoding of empty
     private[codec] def caseClass0Decoder[Z](discriminator: Option[String], schema: Schema.CaseClass0[Z], config: Configuration): ZJsonDecoder[Z] = {
       val rejectExtraFields = schema.rejectExtraFields || config.rejectExtraFields
       val noDiscriminator   = discriminator.isEmpty
+      // the discriminator field is part of the encoded case object, so it must not count as an extra field
+      val discriminatorMatrix = if (rejectExtraFields && discriminator.isDefined) new StringMatrix(Array(discriminator.get)) else null
       (trace: List[JsonError], in: RetractReader) => {
         val lexer = Lexer
         if (noDiscriminator) lexer.char(trace, in, '{')
         var continue = lexer.firstField(in)
         while (continue) {
-          if (rejectExtraFields) lexer.error("extra field", trace)
-          lexer.char(trace, in, '"')
-          skipString(in, evenBackSlashes = true)
-          lexer.char(trace, in, ':')
+          if (discriminatorMatrix ne null) {
+            if (lexer.field(trace, in, discriminatorMatrix) < 0) lexer.error("extra field", trace)
+          } else {
+            if (rejectExtraFields) lexer.error("extra field", trace)
+            lexer.char(trace, in, '"')
+            skipString(in, evenBackSlashes = true)
+            lexer.char(trace, in, ':')
+          }
           lexer.skipValue(trace, in)
           continue = lexer.nextField(trace, in)
         }
