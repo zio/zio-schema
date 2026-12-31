@@ -664,7 +664,7 @@ object Migration {
           case (_, DynamicValue.NoneValue) =>
             Left(s"Failed to require leaf at path ${renderPath(path)}: Optional value was not available")
           case _ =>
-            Left(s"Failed to require leaf at path ${renderPath(path)}: Expected optional value at lead")
+            Left(s"Failed to require leaf at path ${renderPath(path)}: Expected optional value at leaf")
         }
     }
 
