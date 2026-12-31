@@ -574,7 +574,7 @@ object ExtensibleMetaSchema {
         StandardType
           .fromString(s)
           .map(typ => Value(typ, NodePath(path), optional))
-          .toRight(s"unkown standard type $s")
+          .toRight(s"unknown standard type $s")
     }
   }
 
