@@ -955,28 +955,28 @@ object XmlCodec {
       }
 
     private def groupChildrenByName(children: Chunk[Xml]): scala.collection.immutable.Map[String, Xml] = {
-      var result = scala.collection.immutable.Map.empty[String, Xml]
+      val result = scala.collection.immutable.Map.newBuilder[String, Xml]
       val it     = children.iterator
       while (it.hasNext) {
         it.next() match {
           case e: Xml.Element =>
-            result = result + (e.name.localName -> e)
+            result += e.name.localName -> e
           case _ => ()
         }
       }
-      result
+      result.result()
     }
 
     private def groupAttributesByName(
       attributes: Chunk[(XmlName, String)]
     ): scala.collection.immutable.Map[String, String] = {
-      var result = scala.collection.immutable.Map.empty[String, String]
+      val result = scala.collection.immutable.Map.newBuilder[String, String]
       val it     = attributes.iterator
       while (it.hasNext) {
         val (name, value) = it.next()
-        result = result + (name.localName -> value)
+        result += name.localName -> value
       }
-      result
+      result.result()
     }
 
     private def decodePrimitiveField[A](schema: Schema[A], text: String): Either[DecodeError, A] =
