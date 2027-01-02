@@ -33,7 +33,7 @@ object BuildHelper {
   val bsonVersion                  = "5.15.0"
   val zioConstraintlessVersion     = "0.3.10"
   val scalaCollectionCompatVersion = "2.14.0"
-  val msgpackVersion               = "0.9.12"
+  val msgpackVersion               = "0.9.15"
   val jacksonScalaVersion          = "2.22.3.1"
   val thriftVersion                = "0.24.0"
   val javaxAnnotationApiVersion    = "3.0.0"
